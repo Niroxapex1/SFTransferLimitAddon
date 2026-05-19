@@ -1,0 +1,11 @@
+name: SFTransferLimit
+version: 1.0.4
+main: me.Nirox.SFTransferLimit.SFTransferLimitAddon
+api-version: "1.21"
+depend:
+  - Slimefun
+description: از انتقال آیتم‌های Slimefun به بازیکنان دیگر جلوگیری می‌کند.
+commands:
+  sftlimit:
+    description: "بررسی مالکیت آیتم Slimefun در دست"
+    usage: "/sftlimit check"

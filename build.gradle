@@ -1,0 +1,31 @@
+plugins {
+    id 'java'
+}
+
+group = 'me.Nirox'
+version = '1.0.0'
+
+// دیگر از repositories و flatDir استفاده نمی‌کنیم
+dependencies {
+    // اضافه کردن مستقیم فایل‌های JAR بدون هیچ واسطه
+    compileOnly files(
+        'libs/paper-api-1.21.11-R0.1-SNAPSHOT.jar',
+        'libs/slimefun-united-4.10-alpha+050decd.jar',
+        'libs/adventure-api-4.17.0.jar',
+        'libs/adventure-key-4.17.0.jar',
+        'libs/ezeconomy-bukkit-2.5.0.jar',
+        'libs/adventure-api-4.26.1.jar',
+        'libs/bungeecord-chat-1.20-R0.2-deprecated+build.18.jar',
+        'libs/GriefPrevention 16.18.4.jar',
+    )
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+jar {
+    from sourceSets.main.output
+}
