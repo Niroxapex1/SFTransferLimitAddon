@@ -1,36 +1,47 @@
 package me.Nirox.SFTransferLimit;
 
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.java.JavaPlugin;
-
 import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
 import me.Nirox.SFTransferLimit.command.SFCommand;
+import me.Nirox.SFTransferLimit.config.ConfigManager;
 import me.Nirox.SFTransferLimit.database.DatabaseManager;
+import me.Nirox.SFTransferLimit.gui.SettingsGUI;
 import me.Nirox.SFTransferLimit.listeners.EventListener;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public class SFTransferLimitAddon extends JavaPlugin implements SlimefunAddon {
 
     private DatabaseManager databaseManager;
+    private ConfigManager configManager;
     private EventListener eventListener;
+    private SettingsGUI settingsGUI;
 
     @Override
     public void onEnable() {
-        // راه‌اندازی پایگاه داده
+        // Initialize configuration
+        configManager = new ConfigManager(this);
+
+        // Initialize database
         databaseManager = new DatabaseManager(this);
         if (!databaseManager.init()) {
-            getLogger().severe("خطا در راه‌اندازی پایگاه داده! پلاگین غیرفعال می‌شود.");
+            getLogger().severe("Failed to initialize database! Plugin disabling.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
 
-        // ثبت رویدادها
-        eventListener = new EventListener(this, databaseManager);
+        // Setup settings GUI
+        settingsGUI = new SettingsGUI(this, configManager);
+
+        // Register event listeners
+        eventListener = new EventListener(this, databaseManager, configManager);
         Bukkit.getPluginManager().registerEvents(eventListener, this);
 
-        // ثبت دستور
-        getCommand("sftlimit").setExecutor(new SFCommand());
+        // Register command with TabCompleter
+        SFCommand sfCommand = new SFCommand(configManager, settingsGUI);
+        getCommand("sftlimit").setExecutor(sfCommand);
+        getCommand("sftlimit").setTabCompleter(sfCommand);
 
-        getLogger().info("SFTransferLimitAddon v1.0.4 با موفقیت فعال شد.");
+        getLogger().info("SFTransferLimitAddon v2.0.0 successfully enabled.");
     }
 
     @Override
@@ -41,7 +52,7 @@ public class SFTransferLimitAddon extends JavaPlugin implements SlimefunAddon {
         if (databaseManager != null) {
             databaseManager.close();
         }
-        getLogger().info("SFTransferLimitAddon غیرفعال شد.");
+        getLogger().info("SFTransferLimitAddon disabled.");
     }
 
     @Override
@@ -51,6 +62,6 @@ public class SFTransferLimitAddon extends JavaPlugin implements SlimefunAddon {
 
     @Override
     public String getBugTrackerURL() {
-        return null;
+        return "https://github.com/yourname/SFTransferLimit/issues";
     }
 }

@@ -1,2 +1,20 @@
 options:
   auto-update: true
+
+
+# SFTransferLimit - Configuration
+# Default: all features are enabled.
+# Use /sftlimit menu to toggle via GUI.
+
+# config.yml - new setting
+settings:
+  prevent_item_transfer: true
+  prevent_breaking_machines: true
+  prevent_item_pickup: true
+  prevent_hopper_transfer: true
+  prevent_dispenser_transfer: true
+  prevent_frame_stand: true
+  prevent_cargo_withdraw: true
+  prevent_cargo_insert: true
+  auto_assign_ownership: true
+  prevent_ingredient_theft: true   

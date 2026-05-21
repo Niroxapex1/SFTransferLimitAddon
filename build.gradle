@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'me.Nirox'
-version = '1.0.0'
+version = '2.0.0'
 
 // دیگر از repositories و flatDir استفاده نمی‌کنیم
 dependencies {
@@ -16,8 +16,8 @@ dependencies {
         'libs/ezeconomy-bukkit-2.5.0.jar',
         'libs/adventure-api-4.26.1.jar',
         'libs/bungeecord-chat-1.20-R0.2-deprecated+build.18.jar',
-        'libs/GriefPrevention 16.18.4.jar',
     )
+
 }
 
 java {

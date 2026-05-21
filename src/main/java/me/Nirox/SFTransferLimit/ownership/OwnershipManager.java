@@ -40,37 +40,35 @@ public class OwnershipManager {
         return getOwner(item) != null;
     }
 
-    /**
-     * تنظیم مالکیت و UUID (در صورت نداشتن UUID، یک UUID جدید می‌سازد).
-     */
     public void setOwner(ItemStack item, UUID owner) {
         setOwner(item, owner, null);
     }
 
-    /**
-     * تنظیم مالکیت با UUID اجباری.
-     */
-    public void setOwner(ItemStack item, UUID owner, String forceItemUuid) {
+    public void setOwner(ItemStack item, UUID owner, String forceItemUid) {
         if (item == null || owner == null) return;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
 
-        String itemUuid = forceItemUuid;
-        if (itemUuid == null) {
-            itemUuid = meta.getPersistentDataContainer().get(ITEM_UID_KEY, PersistentDataType.STRING);
-        }
-        if (itemUuid == null) {
-            itemUuid = UUID.randomUUID().toString();
+        // 1. تعیین شناسهٔ یکتای آیتم
+        String itemUid = forceItemUid;
+        if (itemUid == null) {
+            // استفاده از ترکیب owner:itemId برای Stack شدن
+            SlimefunItem sf = SlimefunItem.getByItem(item);
+            String itemId = (sf != null) ? sf.getId() : item.getType().name();
+            itemUid = owner.toString() + ":" + itemId;
         }
 
-        meta.getPersistentDataContainer().set(ITEM_UID_KEY, PersistentDataType.STRING, itemUuid);
+        // 2. ذخیره در NBT
+        meta.getPersistentDataContainer().set(ITEM_UID_KEY, PersistentDataType.STRING, itemUid);
         meta.getPersistentDataContainer().set(OWNER_KEY, PersistentDataType.STRING, owner.toString());
         item.setItemMeta(meta);
 
-        // ضبط در پایگاه داده
-        SlimefunItem sf = SlimefunItem.getByItem(item);
-        String itemName = sf != null ? sf.getId() : item.getType().name();
+        // 3. ثبت در پایگاه داده (deep storage)
+        SlimefunItem sfItem = SlimefunItem.getByItem(item);
+        String itemName = sfItem != null ? sfItem.getId() : item.getType().name();
         String playerName = Bukkit.getOfflinePlayer(owner).getName();
-        databaseManager.recordOwnership(itemUuid, owner, playerName, itemName);
+        if (playerName == null) playerName = "Unknown";
+
+        databaseManager.recordOwnership(itemUid, owner, playerName, itemName);
     }
 }
